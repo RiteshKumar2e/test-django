@@ -4,6 +4,8 @@ import os
 import sqlite3
 from pathlib import Path
 
+import dj_database_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get(
@@ -24,9 +26,13 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
+_csrf_raw = os.environ.get(
+    "DJANGO_CSRF_TRUSTED_ORIGINS",
+    os.environ.get("CSRF_TRUSTED_ORIGINS", "https://test-django.riteshkr.xyz"),
+)
 CSRF_TRUSTED_ORIGINS = [
     o.strip()
-    for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    for o in _csrf_raw.split(",")
     if o.strip()
 ]
 
@@ -116,12 +122,17 @@ def _resolve_media_root() -> Path:
     return Path("/tmp/meridian_media")
 
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": _resolve_sqlite_path(),
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(conn_max_age=600),
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": _resolve_sqlite_path(),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
