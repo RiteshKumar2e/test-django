@@ -79,7 +79,9 @@ def _can_open_sqlite(path: Path) -> bool:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(path))
-        conn.execute("PRAGMA schema_version;")
+        conn.execute("CREATE TABLE IF NOT EXISTS _rw_probe (id INTEGER);")
+        conn.execute("DROP TABLE _rw_probe;")
+        conn.commit()
         conn.close()
         return True
     except (OSError, sqlite3.Error):
