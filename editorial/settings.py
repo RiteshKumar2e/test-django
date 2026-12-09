@@ -1,6 +1,7 @@
 """Django settings for the Meridian Editorial Blog project."""
 
 import os
+import sqlite3
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -73,20 +74,44 @@ TEMPLATES = [
 WSGI_APPLICATION = "editorial.wsgi.application"
 
 
+def _can_open_sqlite(path: Path) -> bool:
+    """Verify SQLite can actually open and write to the given path."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(path))
+        conn.execute("PRAGMA schema_version;")
+        conn.close()
+        return True
+    except (OSError, sqlite3.Error):
+        return False
+
+
 def _resolve_sqlite_path() -> Path:
-    """Use DJANGO_DB_PATH if set, BASE_DIR/db.sqlite3 if writable, else /tmp/db.sqlite3."""
+    """Pick the first SQLite path that can actually be opened by SQLite."""
+    candidates: list[Path] = []
     if os.environ.get("DJANGO_DB_PATH"):
-        db_path = Path(os.environ["DJANGO_DB_PATH"])
-        db_path.parent.mkdir(parents=True, exist_ok=True)
-        return db_path
+        candidates.append(Path(os.environ["DJANGO_DB_PATH"]))
+    candidates.append(BASE_DIR / "db.sqlite3")
+    candidates.append(Path("/tmp/meridian_db.sqlite3"))
 
-    default_path = BASE_DIR / "db.sqlite3"
-    if (default_path.exists() and os.access(default_path, os.W_OK)) or (
-        not default_path.exists() and os.access(BASE_DIR, os.W_OK)
-    ):
-        return default_path
+    for candidate in candidates:
+        if _can_open_sqlite(candidate):
+            return candidate
+    return Path("/tmp/meridian_db.sqlite3")
 
-    return Path("/tmp/db.sqlite3")
+
+def _resolve_media_root() -> Path:
+    """Pick a writable directory for uploaded and seeded media files."""
+    for candidate in (BASE_DIR / "media", Path("/tmp/meridian_media")):
+        try:
+            candidate.mkdir(parents=True, exist_ok=True)
+            probe = candidate / ".write_test"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink()
+            return candidate
+        except OSError:
+            continue
+    return Path("/tmp/meridian_media")
 
 
 DATABASES = {
@@ -122,11 +147,7 @@ STORAGES = {
 }
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = (
-    BASE_DIR / "media"
-    if os.access(BASE_DIR, os.W_OK)
-    else Path("/tmp/media")
-)
+MEDIA_ROOT = _resolve_media_root()
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
