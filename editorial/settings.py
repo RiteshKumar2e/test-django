@@ -26,15 +26,18 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
-_csrf_raw = os.environ.get(
-    "DJANGO_CSRF_TRUSTED_ORIGINS",
-    os.environ.get("CSRF_TRUSTED_ORIGINS", "https://test-django.riteshkr.xyz"),
+_csrf_raw = (
+    os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS")
+    or os.environ.get("CSRF_TRUSTED_ORIGINS")
+    or "https://test-django.riteshkr.xyz"
 )
 CSRF_TRUSTED_ORIGINS = [
     o.strip()
     for o in _csrf_raw.split(",")
     if o.strip()
 ]
+if "https://test-django.riteshkr.xyz" not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append("https://test-django.riteshkr.xyz")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -122,17 +125,12 @@ def _resolve_media_root() -> Path:
     return Path("/tmp/meridian_media")
 
 
-if os.environ.get("DATABASE_URL"):
-    DATABASES = {
-        "default": dj_database_url.config(conn_max_age=600),
-    }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": _resolve_sqlite_path(),
-        }
-    }
+DATABASES = {
+    "default": dj_database_url.config(
+        default=f"sqlite:///{_resolve_sqlite_path()}",
+        conn_max_age=600,
+    )
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -163,6 +161,18 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = _resolve_media_root()
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+X_FRAME_OPTIONS = "DENY"
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "False").lower() in ("true", "1", "yes")
+    if SECURE_SSL_REDIRECT:
+        SECURE_HSTS_SECONDS = 31536000
+        SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+        SECURE_HSTS_PRELOAD = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
