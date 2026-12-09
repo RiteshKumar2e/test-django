@@ -10,12 +10,23 @@ SECRET_KEY = os.environ.get(
     "django-insecure-editorial-blog-dev-key-change-in-production",
 )
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
+# Default to Debug=False when running in a hosted environment (PORT set), True locally.
+_default_debug = "False" if os.environ.get("PORT") else "True"
+DEBUG = os.environ.get("DJANGO_DEBUG", _default_debug).lower() in ("true", "1", "yes")
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    for h in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        os.environ.get("ALLOWED_HOSTS", "*"),
+    ).split(",")
     if h.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if o.strip()
 ]
 
 INSTALLED_APPS = [
@@ -31,6 +42,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -60,10 +72,27 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "editorial.wsgi.application"
 
+
+def _resolve_sqlite_path() -> Path:
+    """Use DJANGO_DB_PATH if set, BASE_DIR/db.sqlite3 if writable, else /tmp/db.sqlite3."""
+    if os.environ.get("DJANGO_DB_PATH"):
+        db_path = Path(os.environ["DJANGO_DB_PATH"])
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        return db_path
+
+    default_path = BASE_DIR / "db.sqlite3"
+    if (default_path.exists() and os.access(default_path, os.W_OK)) or (
+        not default_path.exists() and os.access(BASE_DIR, os.W_OK)
+    ):
+        return default_path
+
+    return Path("/tmp/db.sqlite3")
+
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": _resolve_sqlite_path(),
     }
 }
 
@@ -83,8 +112,23 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = (
+    BASE_DIR / "media"
+    if os.access(BASE_DIR, os.W_OK)
+    else Path("/tmp/media")
+)
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
