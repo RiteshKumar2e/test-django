@@ -1,0 +1,1 @@
+"""Editorial Django blog project."""

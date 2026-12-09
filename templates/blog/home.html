@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Meridian — Independent Editorial Journal{% endblock %}
+
+{% block content %}
+  {% if featured_post %}
+    <section aria-label="Featured article">
+      <article class="featured-grid">
+        <a href="{{ featured_post.get_absolute_url }}" class="featured-media">
+          {% if featured_post.featured_image %}
+            <img src="{{ featured_post.featured_image.url }}" alt="{{ featured_post.title }}">
+          {% else %}
+            <div class="post-card-placeholder">Featured Story</div>
+          {% endif %}
+        </a>
+
+        <div class="featured-body">
+          {% if featured_post.category %}
+            <a href="{{ featured_post.category.get_absolute_url }}" class="kicker">
+              Featured &middot; {{ featured_post.category.name }}
+            </a>
+          {% else %}
+            <span class="kicker">Featured Story</span>
+          {% endif %}
+          <h1 class="featured-title">
+            <a href="{{ featured_post.get_absolute_url }}">{{ featured_post.title }}</a>
+          </h1>
+          <p class="featured-excerpt">{{ featured_post.excerpt }}</p>
+          <div class="meta-line">
+            <span class="meta-author">{{ featured_post.author.get_full_name|default:featured_post.author.username }}</span>
+            <span>&middot;</span>
+            <span>{{ featured_post.published_at|date:"F j, Y" }}</span>
+            <span>&middot;</span>
+            <span>{{ featured_post.reading_time }} min read</span>
+          </div>
+          <div style="margin-top: 1.35rem;">
+            <a href="{{ featured_post.get_absolute_url }}" class="btn btn-primary">Read Full Story &rarr;</a>
+          </div>
+        </div>
+      </article>
+    </section>
+  {% endif %}
+
+  {% if categories %}
+    <section aria-label="Explore topics">
+      <div class="category-strip">
+        <a href="{% url 'blog:post_list' %}" class="category-pill active">All Topics</a>
+        {% for category in categories %}
+          <a href="{{ category.get_absolute_url }}" class="category-pill">
+            <span>{{ category.name }}</span>
+            <span class="category-count">{{ category.post_count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section aria-label="Latest articles">
+    <div class="section-header">
+      <h2 class="section-title">Latest Articles</h2>
+      <a href="{% url 'blog:post_list' %}" class="section-link">Browse all articles &rarr;</a>
+    </div>
+
+    {% if latest_posts %}
+      <div class="posts-grid">
+        {% for post in latest_posts %}
+          {% include "blog/_post_card.html" with post=post %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel">
+        <p>No articles published yet. <a href="{% url 'blog:post_create' %}" class="section-link">Write the first story</a>.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  {% for section in category_sections %}
+    <section aria-label="{{ section.category.name }}">
+      <div class="section-header">
+        <h2 class="section-title">{{ section.category.name }}</h2>
+        <a href="{{ section.category.get_absolute_url }}" class="section-link">More in {{ section.category.name }} &rarr;</a>
+      </div>
+      <div class="posts-grid">
+        {% for post in section.posts %}
+          {% include "blog/_post_card.html" with post=post %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+{% endblock %}

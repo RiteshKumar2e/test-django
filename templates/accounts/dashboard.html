@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}My Posts | Meridian{% endblock %}
+
+{% block content %}
+  <div class="section-header">
+    <div>
+      <span class="kicker">Author Studio</span>
+      <h1 class="section-title">Your Articles</h1>
+    </div>
+    <a href="{% url 'blog:post_create' %}" class="btn btn-primary">Write New Article</a>
+  </div>
+
+  <div class="panel">
+    {% if user_posts %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Published</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for post in user_posts %}
+              <tr>
+                <td>
+                  <a href="{{ post.get_absolute_url }}" style="font-weight: 600;">{{ post.title }}</a>
+                </td>
+                <td>{{ post.category.name|default:"Uncategorized" }}</td>
+                <td>
+                  {% if post.is_published %}
+                    <span class="badge badge-published">Published</span>
+                  {% else %}
+                    <span class="badge badge-draft">Draft</span>
+                  {% endif %}
+                </td>
+                <td>{{ post.published_at|date:"M j, Y" }}</td>
+                <td>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'blog:post_edit' slug=post.slug %}" class="btn btn-secondary btn-sm">Edit</a>
+                    <a href="{% url 'blog:post_delete' slug=post.slug %}" class="btn btn-danger btn-sm">Delete</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--ink-secondary);">
+        You haven't written any articles yet. <a href="{% url 'blog:post_create' %}" class="section-link">Start your first draft</a>.
+      </p>
+    {% endif %}
+  </div>
+{% endblock %}

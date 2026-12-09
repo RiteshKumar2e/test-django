@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}About | Meridian{% endblock %}
+
+{% block content %}
+  <div class="article-shell">
+    <span class="kicker">About the Publication</span>
+    <h1 class="article-title">Independent writing on craft, systems, and design.</h1>
+    <p class="article-lead">
+      Meridian is an editorial publishing platform built for thoughtful long-form essays, engineering deep dives, and cultural commentary.
+    </p>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num">{{ stats.articles }}</div>
+        <div class="stat-label">Published Articles</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">{{ stats.categories }}</div>
+        <div class="stat-label">Editorial Sections</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">{{ stats.authors }}</div>
+        <div class="stat-label">Contributing Authors</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title" style="margin-bottom: 1rem;">Our Editorial Approach</h2>
+      <p style="color: var(--ink-secondary); margin-bottom: 1rem;">
+        We believe great technical and cultural writing deserves calm typography, clear structure, and zero clutter. Contributors can register, draft, and publish articles directly from their author studio while readers engage through moderated discussion.
+      </p>
+      <p style="color: var(--ink-secondary);">
+        Interested in contributing or partnering? <a href="{% url 'blog:contact' %}" class="section-link">Send us a note</a> or <a href="{% url 'accounts:register' %}" class="section-link">create an author account</a>.
+      </p>
+    </div>
+  </div>
+{% endblock %}

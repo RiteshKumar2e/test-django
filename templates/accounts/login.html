@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | Meridian{% endblock %}
+
+{% block content %}
+  <div class="form-shell-narrow">
+    <div class="panel">
+      <span class="kicker">Welcome Back</span>
+      <h1 class="section-title" style="margin: 0.35rem 0 1.25rem;">Sign in to Meridian</h1>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-bottom: 1rem;">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+          <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+      </form>
+
+      <p class="help-text" style="margin-top: 1.25rem; text-align: center;">
+        New to Meridian? <a href="{% url 'accounts:register' %}" class="section-link">Create an account</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

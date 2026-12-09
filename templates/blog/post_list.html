@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if active_category %}{{ active_category.name }} — {% endif %}Articles | Meridian
+{% endblock %}
+
+{% block content %}
+  <div class="section-header">
+    <div>
+      <span class="kicker">Archive</span>
+      <h1 class="section-title">
+        {% if active_category %}
+          {{ active_category.name }}
+        {% elif query %}
+          Search results for "{{ query }}"
+        {% else %}
+          All Articles
+        {% endif %}
+      </h1>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <form method="get" action="{% url 'blog:post_list' %}" class="search-form">
+      {% if active_category %}
+        <input type="hidden" name="category" value="{{ active_category.slug }}">
+      {% endif %}
+      <input
+        type="search"
+        name="q"
+        value="{{ query }}"
+        class="form-control"
+        placeholder="Search articles, authors, or topics..."
+        aria-label="Search articles"
+      >
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if query or active_category %}
+        <a href="{% url 'blog:post_list' %}" class="btn btn-secondary">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="category-strip">
+    <a href="{% url 'blog:post_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="category-pill {% if not active_category %}active{% endif %}">
+      All
+    </a>
+    {% for category in categories %}
+      <a
+        href="{% url 'blog:post_list' %}?category={{ category.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+        class="category-pill {% if active_category and active_category.pk == category.pk %}active{% endif %}"
+      >
+        <span>{{ category.name }}</span>
+        <span class="category-count">{{ category.post_count }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="posts-grid">
+      {% for post in page_obj %}
+        {% include "blog/_post_card.html" with post=post %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Pagination">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">&larr; Previous</a>
+        {% endif %}
+        <span class="meta-line">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Next &rarr;</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="panel">
+      <p>No matching articles found. Try clearing your filters or searching with different keywords.</p>
+    </div>
+  {% endif %}
+{% endblock %}

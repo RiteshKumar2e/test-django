@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} | Meridian{% endblock %}
+
+{% block reading_progress %}
+  <div class="reading-progress" aria-hidden="true"></div>
+{% endblock %}
+
+{% block content %}
+  <article class="article-shell">
+    <header class="article-header">
+      {% if post.category %}
+        <a href="{{ post.category.get_absolute_url }}" class="kicker">{{ post.category.name }}</a>
+      {% endif %}
+      <h1 class="article-title">{{ post.title }}</h1>
+      {% if post.excerpt %}
+        <p class="article-lead">{{ post.excerpt }}</p>
+      {% endif %}
+      <div class="meta-line">
+        <span class="meta-author">{{ post.author.get_full_name|default:post.author.username }}</span>
+        <span>&middot;</span>
+        <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y" }}</time>
+        <span>&middot;</span>
+        <span>{{ post.reading_time }} min read</span>
+        {% if not post.is_published %}
+          <span class="badge badge-draft">Draft</span>
+        {% endif %}
+      </div>
+
+      {% if user == post.author %}
+        <div class="article-actions">
+          <a href="{% url 'blog:post_edit' slug=post.slug %}" class="btn btn-secondary btn-sm">Edit Article</a>
+          <a href="{% url 'blog:post_delete' slug=post.slug %}" class="btn btn-danger btn-sm">Delete</a>
+        </div>
+      {% endif %}
+    </header>
+
+    {% if post.featured_image %}
+      <figure class="article-hero-image">
+        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+      </figure>
+    {% endif %}
+
+    <div class="article-content">
+      {{ post.content|linebreaks }}
+    </div>
+  </article>
+
+  <section class="comments-section" aria-label="Comments">
+    <div class="section-header">
+      <h2 class="section-title">Discussion ({{ comments.count }})</h2>
+    </div>
+
+    <div class="panel" style="margin-bottom: 2rem;">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="{{ comment_form.author_name.id_for_label }}">Name</label>
+          {{ comment_form.author_name }}
+          {% for error in comment_form.author_name.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ comment_form.body.id_for_label }}">Comment</label>
+          {{ comment_form.body }}
+          {% for error in comment_form.body.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary">Post Comment</button>
+      </form>
+    </div>
+
+    {% for comment in comments %}
+      <article class="comment-card">
+        <div class="comment-meta">
+          <span class="comment-author">{{ comment.author_name }}</span>
+          <span>{{ comment.created_at|date:"M j, Y \a\t g:i A" }}</span>
+        </div>
+        <p>{{ comment.body|linebreaksbr }}</p>
+      </article>
+    {% empty %}
+      <p class="help-text">No comments yet. Be the first to join the conversation.</p>
+    {% endfor %}
+  </section>
+
+  {% if related_posts %}
+    <section style="margin-top: 3.5rem;" aria-label="Related stories">
+      <div class="section-header">
+        <h2 class="section-title">More in {{ post.category.name }}</h2>
+      </div>
+      <div class="posts-grid">
+        {% for related in related_posts %}
+          {% include "blog/_post_card.html" with post=related %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

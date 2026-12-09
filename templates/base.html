@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Meridian — Independent Editorial Journal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  {% block reading_progress %}{% endblock %}
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="{% url 'blog:home' %}">
+        <span class="brand-mark">Meridian</span>
+        <span class="brand-tag">Editorial Journal</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        &#9776;
+      </button>
+
+      <div class="nav-menu">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="{% url 'blog:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+            <li><a href="{% url 'blog:post_list' %}" class="{% if request.resolver_match.url_name == 'post_list' %}active{% endif %}">Articles</a></li>
+            <li><a href="{% url 'blog:about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+            <li><a href="{% url 'blog:contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a></li>
+            {% if user.is_authenticated %}
+              <li><a href="{% url 'accounts:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">My Posts</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          {% if user.is_authenticated %}
+            <a class="btn btn-primary btn-sm" href="{% url 'blog:post_create' %}">Write Article</a>
+            <form class="inline-form" method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+            </form>
+          {% else %}
+            <a class="btn btn-secondary btn-sm" href="{% url 'accounts:login' %}">Sign In</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Get Started</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      {% if messages %}
+        <div class="messages" role="status">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">Meridian</div>
+          <p class="footer-desc">
+            Thoughtful essays and reporting on software engineering, design systems, and modern digital culture.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-heading">Sections</div>
+          <ul class="footer-list">
+            <li><a href="{% url 'blog:post_list' %}">All Articles</a></li>
+            {% for cat in nav_categories %}
+              <li><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Publication</div>
+          <ul class="footer-list">
+            <li><a href="{% url 'blog:about' %}">About Meridian</a></li>
+            <li><a href="{% url 'blog:contact' %}">Contact &amp; Submissions</a></li>
+            <li><a href="/admin/">Editorial Admin</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Meridian Journal. All rights reserved.</span>
+        <span>Built with Django &amp; SQLite</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

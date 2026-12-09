@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Article{% else %}Write New Article{% endif %} | Meridian{% endblock %}
+
+{% block content %}
+  <div class="form-shell">
+    <div class="section-header">
+      <div>
+        <span class="kicker">Author Studio</span>
+        <h1 class="section-title">{% if is_edit %}Edit Article{% else %}Write New Article{% endif %}</h1>
+      </div>
+    </div>
+
+    <div class="panel">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="form-group">
+            {% if field.field.widget.input_type == "checkbox" %}
+              <label class="form-check">
+                {{ field }}
+                <span>Publish immediately</span>
+              </label>
+            {% else %}
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}
+                <div class="help-text">{{ field.help_text }}</div>
+              {% endif %}
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 0.75rem;">
+          <button type="submit" class="btn btn-primary">
+            {% if is_edit %}Save Changes{% else %}Publish Article{% endif %}
+          </button>
+          <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
