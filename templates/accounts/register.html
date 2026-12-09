@@ -1,34 +1,158 @@
-{% extends "base.html" %}
+{% extends "accounts/_auth_base.html" %}
 
 {% block title %}Create Account | Meridian{% endblock %}
 
-{% block content %}
-  <div class="form-shell-narrow">
-    <div class="panel">
-      <span class="kicker">Join Meridian</span>
-      <h1 class="section-title" style="margin: 0.35rem 0 1.25rem;">Create an Author Account</h1>
+{% block auth_card %}
+  <h1 id="auth-heading" class="card-heading">Create your account</h1>
+  <p class="card-subtitle">Join us and experience something extraordinary.</p>
 
-      <form method="post">
-        {% csrf_token %}
-        {% for field in form %}
-          <div class="form-group">
-            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.help_text %}
-              <div class="help-text">{{ field.help_text }}</div>
-            {% endif %}
-            {% for error in field.errors %}
-              <div class="form-error">{{ error }}</div>
-            {% endfor %}
-          </div>
-        {% endfor %}
-
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
-      </form>
-
-      <p class="help-text" style="margin-top: 1.25rem; text-align: center;">
-        Already have an account? <a href="{% url 'accounts:login' %}" class="section-link">Sign in</a>
-      </p>
-    </div>
+  <div
+    id="form-status-banner"
+    class="status-banner {% if form.non_field_errors %}is-visible is-error{% endif %}"
+    role="alert"
+    aria-live="polite"
+  >
+    {% if form.non_field_errors %}
+      {{ form.non_field_errors|join:" " }}
+    {% endif %}
   </div>
+
+  <form id="aurora-register-form" method="post" action="{% url 'accounts:register' %}" novalidate>
+    {% csrf_token %}
+
+    <div class="field-group">
+      <label class="field-label" for="id_full_name">Full name</label>
+      <div class="input-wrap">
+        <input
+          type="text"
+          name="full_name"
+          id="id_full_name"
+          class="field-input {% if form.full_name.errors %}is-invalid{% endif %}"
+          value="{{ form.full_name.value|default:'' }}"
+          placeholder="Elena Vance"
+          autocomplete="name"
+          required
+          aria-describedby="full-name-error"
+        >
+      </div>
+      <div id="full-name-error" class="field-error {% if form.full_name.errors %}is-visible{% endif %}" role="alert">
+        {{ form.full_name.errors|join:" " }}
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="id_email">Email address</label>
+      <div class="input-wrap">
+        <input
+          type="email"
+          name="email"
+          id="id_email"
+          class="field-input {% if form.email.errors %}is-invalid{% endif %}"
+          value="{{ form.email.value|default:'' }}"
+          placeholder="name@example.com"
+          autocomplete="email"
+          required
+          aria-describedby="reg-email-error"
+        >
+      </div>
+      <div id="reg-email-error" class="field-error {% if form.email.errors %}is-visible{% endif %}" role="alert">
+        {{ form.email.errors|join:" " }}
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="id_password1">Password</label>
+      <div class="input-wrap">
+        <input
+          type="password"
+          name="password1"
+          id="id_password1"
+          class="field-input has-toggle {% if form.password1.errors %}is-invalid{% endif %}"
+          placeholder="Create a strong password"
+          autocomplete="new-password"
+          required
+          aria-describedby="reg-password1-error"
+        >
+        <button
+          type="button"
+          class="password-toggle"
+          data-target="id_password1"
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+          <svg class="icon-eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="icon-eye-closed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.49"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+      </div>
+      <div class="strength-meter" aria-live="polite">
+        <div class="strength-track"><div id="strength-fill" class="strength-fill"></div></div>
+        <span id="strength-label" class="strength-label"></span>
+      </div>
+      <div id="reg-password1-error" class="field-error {% if form.password1.errors %}is-visible{% endif %}" role="alert">
+        {{ form.password1.errors|join:" " }}
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="id_password2">Confirm password</label>
+      <div class="input-wrap">
+        <input
+          type="password"
+          name="password2"
+          id="id_password2"
+          class="field-input has-toggle {% if form.password2.errors %}is-invalid{% endif %}"
+          placeholder="Confirm your password"
+          autocomplete="new-password"
+          required
+          aria-describedby="reg-password2-error"
+        >
+        <button
+          type="button"
+          class="password-toggle"
+          data-target="id_password2"
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+          <svg class="icon-eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="icon-eye-closed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.49"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+      </div>
+      <div id="reg-password2-error" class="field-error {% if form.password2.errors %}is-visible{% endif %}" role="alert">
+        {{ form.password2.errors|join:" " }}
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="checkbox-label" for="id_accept_terms">
+        <input type="checkbox" name="accept_terms" id="id_accept_terms" class="checkbox-input" {% if form.accept_terms.value %}checked{% endif %} required>
+        <span>I agree to the Terms and Conditions</span>
+      </label>
+      <div id="terms-error" class="field-error {% if form.accept_terms.errors %}is-visible{% endif %}" role="alert">
+        {{ form.accept_terms.errors|join:" " }}
+      </div>
+    </div>
+
+    <button type="submit" id="register-submit-btn" class="submit-btn">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="register-submit-label">Create account</span>
+    </button>
+  </form>
+
+  <p class="card-footer-note">
+    Already have an account? <a href="{% url 'accounts:login' %}" class="text-link">Sign in</a>
+  </p>
 {% endblock %}
